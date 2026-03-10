@@ -1,53 +1,39 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-// Log warning at startup if auth is disabled
 const MC_API_TOKEN = process.env.MC_API_TOKEN;
+const BASIC_AUTH_USER = process.env.BASIC_AUTH_USER;
+const BASIC_AUTH_PASSWORD = process.env.BASIC_AUTH_PASSWORD;
+
 if (!MC_API_TOKEN) {
   console.warn('[SECURITY WARNING] MC_API_TOKEN not set - API authentication is DISABLED (local dev mode)');
 }
 
-/**
- * Check if a request originates from the same host (browser UI).
- * Same-origin browser requests include a Referer or Origin header
- * pointing to the MC server itself. Server-side render fetches
- * (Next.js RSC) come from the same process and have no Origin.
- */
 function isSameOriginRequest(request: NextRequest): boolean {
   const host = request.headers.get('host');
   if (!host) return false;
 
-  // Server-side fetches from Next.js (no origin/referer) — same process
   const origin = request.headers.get('origin');
   const referer = request.headers.get('referer');
 
-  // If neither origin nor referer is set, this is likely a server-side
-  // fetch or a direct curl. Require auth for these (external API calls).
   if (!origin && !referer) return false;
 
-  // Check if Origin matches the host
   if (origin) {
     try {
       const originUrl = new URL(origin);
       if (originUrl.host === host) return true;
-    } catch {
-      // Invalid origin header
-    }
+    } catch {}
   }
 
-  // Check if Referer matches the host
   if (referer) {
     try {
       const refererUrl = new URL(referer);
       if (refererUrl.host === host) return true;
-    } catch {
-      // Invalid referer header
-    }
+    } catch {}
   }
 
   return false;
 }
 
-// Demo mode — read-only, blocks all mutations
 const DEMO_MODE = process.env.DEMO_MODE === 'true';
 if (DEMO_MODE) {
   console.log('[DEMO] Running in demo mode — all write operations are blocked');
@@ -56,9 +42,42 @@ if (DEMO_MODE) {
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Only protect /api/* routes
+  // 1. Basic Auth check for all UI routes and API routes if enabled
+  if (BASIC_AUTH_USER && BASIC_AUTH_PASSWORD) {
+    // Only apply basic auth to browser requests or UI paths
+    // But actually, protecting everything with basic auth is safe, EXCEPT for external API calls that might use Bearer token.
+    // If it's an API route and has a Bearer token matching MC_API_TOKEN, we can bypass Basic Auth.
+    const authHeader = request.headers.get('authorization');
+    let hasValidApiToken = false;
+    
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      const token = authHeader.substring(7);
+      if (token === MC_API_TOKEN) hasValidApiToken = true;
+    }
+    
+    // Check Basic Auth
+    if (!hasValidApiToken) {
+      if (!authHeader || !authHeader.startsWith('Basic ')) {
+        return new NextResponse('Authentication required', {
+          status: 401,
+          headers: { 'WWW-Authenticate': 'Basic realm="Mission Control"' }
+        });
+      }
+
+      const basicAuth = authHeader.split(' ')[1];
+      const [user, pwd] = Buffer.from(basicAuth, 'base64').toString().split(':');
+
+      if (user !== BASIC_AUTH_USER || pwd !== BASIC_AUTH_PASSWORD) {
+        return new NextResponse('Authentication required', {
+          status: 401,
+          headers: { 'WWW-Authenticate': 'Basic realm="Mission Control"' }
+        });
+      }
+    }
+  }
+
+  // Only protect /api/* routes with API Token logic below
   if (!pathname.startsWith('/api/')) {
-    // Add demo mode header for UI detection
     if (DEMO_MODE) {
       const response = NextResponse.next();
       response.headers.set('X-Demo-Mode', 'true');
@@ -72,33 +91,28 @@ export function middleware(request: NextRequest) {
     const method = request.method.toUpperCase();
     if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
       return NextResponse.json(
-        { error: 'Demo mode — this is a read-only instance. Visit github.com/crshdn/mission-control to run your own!' },
+        { error: 'Demo mode — this is a read-only instance.' },
         { status: 403 }
       );
     }
     return NextResponse.next();
   }
 
-  // If MC_API_TOKEN is not set, auth is disabled (dev mode)
   if (!MC_API_TOKEN) {
     return NextResponse.next();
   }
 
-  // Allow same-origin browser requests (UI fetching its own API)
   if (isSameOriginRequest(request)) {
     return NextResponse.next();
   }
 
-  // Special case: /api/events/stream (SSE) - allow token as query param
   if (pathname === '/api/events/stream') {
     const queryToken = request.nextUrl.searchParams.get('token');
     if (queryToken && queryToken === MC_API_TOKEN) {
       return NextResponse.next();
     }
-    // Fall through to header check below
   }
 
-  // Check Authorization header for bearer token
   const authHeader = request.headers.get('authorization');
   
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -108,7 +122,7 @@ export function middleware(request: NextRequest) {
     );
   }
 
-  const token = authHeader.substring(7); // Remove 'Bearer ' prefix
+  const token = authHeader.substring(7);
   
   if (token !== MC_API_TOKEN) {
     return NextResponse.json(
@@ -121,5 +135,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: '/api/:path*',
+  matcher: '/:path*',
 };
