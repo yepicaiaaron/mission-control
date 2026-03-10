@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Plus, ChevronRight, GripVertical, ArrowRightLeft } from 'lucide-react';
+import { Plus, ChevronRight, GripVertical, ArrowRightLeft, Target } from 'lucide-react';
 import { useMissionControl } from '@/lib/store';
 import { triggerAutoDispatch, shouldTriggerAutoDispatch } from '@/lib/auto-dispatch';
 import type { Task, TaskStatus } from '@/lib/types';
@@ -14,15 +14,15 @@ interface MissionQueueProps {
   isPortrait?: boolean;
 }
 
-const COLUMNS: { id: TaskStatus; label: string; color: string }[] = [
-  { id: 'planning', label: '📋 Planning', color: 'border-t-mc-accent-purple' },
-  { id: 'inbox', label: 'Inbox', color: 'border-t-mc-accent-pink' },
-  { id: 'assigned', label: 'Assigned', color: 'border-t-mc-accent-yellow' },
-  { id: 'in_progress', label: 'In Progress', color: 'border-t-mc-accent' },
-  { id: 'testing', label: 'Testing', color: 'border-t-mc-accent-cyan' },
-  { id: 'review', label: 'Review', color: 'border-t-mc-accent-purple' },
-  { id: 'verification', label: 'Verification', color: 'border-t-orange-500' },
-  { id: 'done', label: 'Done', color: 'border-t-mc-accent-green' },
+const COLUMNS: { id: TaskStatus; label: string; color: string; borderTop: string }[] = [
+  { id: 'planning', label: 'Planning', color: 'from-purple-500/20 to-purple-900/10 border-purple-500/30 text-purple-300', borderTop: 'border-t-purple-500 shadow-[0_-4px_20px_-10px_rgba(168,85,247,0.5)]' },
+  { id: 'inbox', label: 'Inbox', color: 'from-pink-500/20 to-pink-900/10 border-pink-500/30 text-pink-300', borderTop: 'border-t-pink-500 shadow-[0_-4px_20px_-10px_rgba(236,72,153,0.5)]' },
+  { id: 'assigned', label: 'Assigned', color: 'from-yellow-500/20 to-yellow-900/10 border-yellow-500/30 text-yellow-300', borderTop: 'border-t-yellow-500 shadow-[0_-4px_20px_-10px_rgba(234,179,8,0.5)]' },
+  { id: 'in_progress', label: 'In Progress', color: 'from-blue-500/20 to-blue-900/10 border-blue-500/30 text-blue-300', borderTop: 'border-t-blue-500 shadow-[0_-4px_20px_-10px_rgba(59,130,246,0.5)]' },
+  { id: 'testing', label: 'Testing', color: 'from-cyan-500/20 to-cyan-900/10 border-cyan-500/30 text-cyan-300', borderTop: 'border-t-cyan-500 shadow-[0_-4px_20px_-10px_rgba(6,182,212,0.5)]' },
+  { id: 'review', label: 'Review', color: 'from-indigo-500/20 to-indigo-900/10 border-indigo-500/30 text-indigo-300', borderTop: 'border-t-indigo-500 shadow-[0_-4px_20px_-10px_rgba(99,102,241,0.5)]' },
+  { id: 'verification', label: 'Verification', color: 'from-orange-500/20 to-orange-900/10 border-orange-500/30 text-orange-300', borderTop: 'border-t-orange-500 shadow-[0_-4px_20px_-10px_rgba(249,115,22,0.5)]' },
+  { id: 'done', label: 'Done', color: 'from-green-500/20 to-green-900/10 border-green-500/30 text-green-300', borderTop: 'border-t-green-500 shadow-[0_-4px_20px_-10px_rgba(34,197,94,0.5)]' },
 ];
 
 export function MissionQueue({ workspaceId, mobileMode = false, isPortrait = true }: MissionQueueProps) {
@@ -103,58 +103,68 @@ export function MissionQueue({ workspaceId, mobileMode = false, isPortrait = tru
   const mobileTasks = getTasksByStatus(mobileStatus);
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden">
-      <div className="p-3 border-b border-mc-border flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <ChevronRight className="w-4 h-4 text-mc-text-secondary" />
-          <span className="text-sm font-medium uppercase tracking-wider">Mission Queue</span>
+    <div className="flex-1 flex flex-col overflow-hidden bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-mc-bg-tertiary/20 via-mc-bg to-mc-bg-secondary/40">
+      <div className="p-4 md:px-6 border-b border-white/10 flex items-center justify-between bg-black/20 backdrop-blur-xl relative z-10 shadow-sm">
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-xl bg-gradient-to-br from-pink-500/20 to-purple-500/20 border border-white/10 shadow-[0_0_15px_rgba(236,72,153,0.2)]">
+            <Target className="w-5 h-5 text-pink-400 drop-shadow-[0_0_8px_rgba(236,72,153,0.8)]" />
+          </div>
+          <span className="text-sm font-bold uppercase tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-white to-white/70 drop-shadow-sm">Mission Queue</span>
         </div>
         <button
           onClick={() => setShowCreateModal(true)}
-          className="flex items-center gap-2 px-4 min-h-11 bg-mc-accent-pink text-mc-bg rounded text-sm font-medium hover:bg-mc-accent-pink/90"
+          className="flex items-center gap-2 px-5 min-h-[44px] bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white rounded-xl text-sm font-bold tracking-wider shadow-[0_4px_15px_rgba(236,72,153,0.4)] hover:shadow-[0_6px_25px_rgba(236,72,153,0.6)] transition-all duration-300 transform hover:-translate-y-0.5"
         >
           <Plus className="w-4 h-4" />
-          New Task
+          NEW TASK
         </button>
       </div>
 
       {!mobileMode ? (
-        <div className="flex-1 flex gap-3 p-3 overflow-x-auto">
-          {COLUMNS.map((column) => {
+        <div className="flex-1 flex gap-5 p-5 overflow-x-auto custom-scrollbar relative z-0">
+          {COLUMNS.map((column, index) => {
             const columnTasks = getTasksByStatus(column.id);
             return (
               <div
                 key={column.id}
-                className={`flex-1 min-w-[220px] max-w-[300px] flex flex-col bg-mc-bg rounded-lg border border-mc-border/50 border-t-2 ${column.color}`}
+                className="animate-fade-in-up"
+                style={{ animationDelay: `${index * 50}ms`, animationFillMode: 'both' }}
                 onDragOver={handleDragOver}
                 onDrop={(e) => handleDrop(e, column.id)}
               >
-                <div className="p-2 border-b border-mc-border flex items-center justify-between">
-                  <span className="text-xs font-medium uppercase text-mc-text-secondary">{column.label}</span>
-                  <span className="text-xs bg-mc-bg-tertiary px-2 py-0.5 rounded text-mc-text-secondary">{columnTasks.length}</span>
-                </div>
+                <div
+                  className={`flex-1 w-[280px] h-full flex flex-col bg-black/40 backdrop-blur-md rounded-2xl border border-white/10 border-t-[3px] shadow-xl ${column.borderTop} transition-all duration-300 hover:shadow-2xl overflow-hidden group`}
+                >
+                  <div className={`p-4 border-b border-white/10 flex items-center justify-between bg-gradient-to-r ${column.color} relative overflow-hidden`}>
+                    <div className="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <span className="text-sm font-bold uppercase tracking-widest drop-shadow-md z-10">{column.label}</span>
+                    <span className="text-xs bg-black/40 border border-white/10 px-2.5 py-1 rounded-full text-white/90 font-bold shadow-inner z-10 backdrop-blur-sm">
+                      {columnTasks.length}
+                    </span>
+                  </div>
 
-                <div className="flex-1 overflow-y-auto p-2 space-y-2">
-                  {columnTasks.map((task) => (
-                    <TaskCard
-                      key={task.id}
-                      task={task}
-                      onDragStart={handleDragStart}
-                      onClick={() => setEditingTask(task)}
-                      onMoveStatus={() => setStatusMoveTask(task)}
-                      isDragging={draggedTask?.id === task.id}
-                      mobileMode={false}
-                      portraitMode={false}
-                    />
-                  ))}
+                  <div className="flex-1 overflow-y-auto p-3 space-y-3 custom-scrollbar">
+                    {columnTasks.map((task) => (
+                      <TaskCard
+                        key={task.id}
+                        task={task}
+                        onDragStart={handleDragStart}
+                        onClick={() => setEditingTask(task)}
+                        onMoveStatus={() => setStatusMoveTask(task)}
+                        isDragging={draggedTask?.id === task.id}
+                        mobileMode={false}
+                        portraitMode={false}
+                      />
+                    ))}
+                  </div>
                 </div>
               </div>
             );
           })}
         </div>
       ) : (
-        <div className={`flex-1 overflow-y-auto ${isPortrait ? 'p-3 pb-[calc(1rem+env(safe-area-inset-bottom))]' : 'p-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))]'}`}>
-          <div className={`flex gap-2 overflow-x-auto ${isPortrait ? 'pb-3' : 'pb-2'}`}>
+        <div className={`flex-1 overflow-y-auto ${isPortrait ? 'p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]' : 'p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]'}`}>
+          <div className={`flex gap-3 overflow-x-auto custom-scrollbar ${isPortrait ? 'pb-4' : 'pb-3'}`}>
             {COLUMNS.map((column) => {
               const count = getTasksByStatus(column.id).length;
               const selected = mobileStatus === column.id;
@@ -162,10 +172,10 @@ export function MissionQueue({ workspaceId, mobileMode = false, isPortrait = tru
                 <button
                   key={column.id}
                   onClick={() => setMobileStatus(column.id)}
-                  className={`min-h-11 px-4 rounded-full border whitespace-nowrap ${isPortrait ? 'text-sm' : 'text-xs'} ${
+                  className={`min-h-[44px] px-5 rounded-xl border whitespace-nowrap font-bold tracking-wider transition-all duration-300 shadow-sm ${isPortrait ? 'text-sm' : 'text-xs'} ${
                     selected
-                      ? 'bg-mc-accent text-mc-bg border-mc-accent font-medium'
-                      : 'bg-mc-bg-secondary border-mc-border text-mc-text-secondary'
+                      ? 'bg-gradient-to-r from-mc-accent-cyan to-blue-500 text-white border-transparent shadow-[0_4px_15px_rgba(6,182,212,0.4)] transform scale-105'
+                      : 'bg-black/30 backdrop-blur-md border-white/10 text-white/60 hover:text-white/90 hover:bg-white/10 hover:border-white/20'
                   }`}
                 >
                   {column.label} ({count})
@@ -174,23 +184,25 @@ export function MissionQueue({ workspaceId, mobileMode = false, isPortrait = tru
             })}
           </div>
 
-          <div className={`min-w-0 ${isPortrait ? 'space-y-3' : 'space-y-2'}`}>
+          <div className={`min-w-0 ${isPortrait ? 'space-y-4' : 'space-y-3'}`}>
             {mobileTasks.length === 0 ? (
-              <div className="text-sm text-mc-text-secondary bg-mc-bg-secondary border border-mc-border rounded-lg p-4">
-                No tasks in this status.
+              <div className="flex flex-col items-center justify-center p-8 bg-black/20 border border-white/5 rounded-2xl shadow-inner backdrop-blur-md">
+                <Target className="w-10 h-10 text-white/20 mb-3" />
+                <div className="text-sm font-bold tracking-widest text-white/40 uppercase">No tasks in this status</div>
               </div>
             ) : (
-              mobileTasks.map((task) => (
-                <TaskCard
-                  key={task.id}
-                  task={task}
-                  onDragStart={handleDragStart}
-                  onClick={() => setEditingTask(task)}
-                  onMoveStatus={() => setStatusMoveTask(task)}
-                  isDragging={false}
-                  mobileMode
-                  portraitMode={isPortrait}
-                />
+              mobileTasks.map((task, index) => (
+                <div key={task.id} className="animate-fade-in-up" style={{ animationDelay: `${index * 50}ms`, animationFillMode: 'both' }}>
+                  <TaskCard
+                    task={task}
+                    onDragStart={handleDragStart}
+                    onClick={() => setEditingTask(task)}
+                    onMoveStatus={() => setStatusMoveTask(task)}
+                    isDragging={false}
+                    mobileMode
+                    portraitMode={isPortrait}
+                  />
+                </div>
               ))
             )}
           </div>
@@ -201,27 +213,43 @@ export function MissionQueue({ workspaceId, mobileMode = false, isPortrait = tru
       {editingTask && <TaskModal task={editingTask} onClose={() => setEditingTask(null)} workspaceId={workspaceId} />}
 
       {mobileMode && statusMoveTask && (
-        <div className="fixed inset-0 z-50 bg-black/60 p-4 flex items-end sm:items-center sm:justify-center" onClick={() => setStatusMoveTask(null)}>
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm p-4 flex items-end sm:items-center sm:justify-center transition-opacity" onClick={() => setStatusMoveTask(null)}>
           <div
-            className="w-full sm:max-w-md bg-mc-bg-secondary border border-mc-border rounded-t-xl sm:rounded-xl p-4"
+            className="w-full sm:max-w-md bg-mc-bg-secondary/90 border border-white/10 rounded-[2rem] rounded-b-none sm:rounded-[2rem] p-6 shadow-2xl animate-slide-up"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="text-sm text-mc-text-secondary mb-2">Move task</div>
-            <div className="font-medium mb-4 line-clamp-2">{statusMoveTask.title}</div>
-            <div className="space-y-2 max-h-[50vh] overflow-y-auto">
-              {COLUMNS.map((column) => (
-                <button
-                  key={column.id}
-                  onClick={async () => {
-                    await updateTaskStatusWithPersist(statusMoveTask, column.id);
-                    setStatusMoveTask(null);
-                  }}
-                  disabled={statusMoveTask.status === column.id}
-                  className="w-full min-h-11 px-4 rounded-lg border border-mc-border bg-mc-bg text-left text-sm disabled:opacity-40"
-                >
-                  {column.label}
-                </button>
-              ))}
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-2 rounded-xl bg-gradient-to-br from-mc-accent-cyan/20 to-blue-500/20 border border-white/10 shadow-[0_0_15px_rgba(6,182,212,0.2)]">
+                <ArrowRightLeft className="w-5 h-5 text-mc-accent-cyan" />
+              </div>
+              <div>
+                <div className="text-[10px] font-bold tracking-widest text-white/50 uppercase mb-1">Move Task</div>
+                <div className="font-bold text-lg leading-tight line-clamp-2 drop-shadow-sm text-white/90">{statusMoveTask.title}</div>
+              </div>
+            </div>
+            
+            <div className="space-y-2.5 max-h-[55vh] overflow-y-auto custom-scrollbar pr-2">
+              {COLUMNS.map((column) => {
+                const isCurrent = statusMoveTask.status === column.id;
+                return (
+                  <button
+                    key={column.id}
+                    onClick={async () => {
+                      await updateTaskStatusWithPersist(statusMoveTask, column.id);
+                      setStatusMoveTask(null);
+                    }}
+                    disabled={isCurrent}
+                    className={`w-full min-h-[52px] px-5 rounded-xl border text-left text-sm font-bold tracking-wider transition-all duration-300 flex items-center justify-between ${
+                      isCurrent 
+                        ? 'bg-black/40 border-transparent text-white/30 cursor-not-allowed shadow-inner' 
+                        : 'bg-gradient-to-r from-white/5 to-white/10 border-white/10 text-white/80 hover:text-white hover:from-white/10 hover:to-white/15 hover:border-white/20 hover:shadow-lg'
+                    }`}
+                  >
+                    {column.label}
+                    {isCurrent && <span className="text-[10px] bg-black/40 px-2 py-1 rounded-md border border-white/5">CURRENT</span>}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -242,17 +270,17 @@ interface TaskCardProps {
 
 function TaskCard({ task, onDragStart, onClick, onMoveStatus, isDragging, mobileMode, portraitMode = true }: TaskCardProps) {
   const priorityStyles = {
-    low: 'text-mc-text-secondary',
-    normal: 'text-mc-accent',
-    high: 'text-mc-accent-yellow',
-    urgent: 'text-mc-accent-red',
+    low: 'text-white/40 drop-shadow-none',
+    normal: 'text-mc-accent drop-shadow-[0_0_5px_rgba(168,85,247,0.5)]',
+    high: 'text-yellow-400 drop-shadow-[0_0_5px_rgba(250,204,21,0.5)]',
+    urgent: 'text-red-400 drop-shadow-[0_0_5px_rgba(248,113,113,0.5)]',
   };
 
   const priorityDots = {
-    low: 'bg-mc-text-secondary/40',
-    normal: 'bg-mc-accent',
-    high: 'bg-mc-accent-yellow',
-    urgent: 'bg-mc-accent-red',
+    low: 'bg-white/20 shadow-inner',
+    normal: 'bg-mc-accent shadow-[0_0_8px_rgba(168,85,247,0.8)]',
+    high: 'bg-yellow-400 shadow-[0_0_8px_rgba(250,204,21,0.8)] animate-pulse-slow',
+    urgent: 'bg-red-500 shadow-[0_0_8px_rgba(248,113,113,0.8)] animate-pulse',
   };
 
   const isPlanning = task.status === 'planning';
@@ -264,74 +292,76 @@ function TaskCard({ task, onDragStart, onClick, onMoveStatus, isDragging, mobile
       draggable={!mobileMode}
       onDragStart={(e) => onDragStart(e, task)}
       onClick={onClick}
-      className={`group bg-mc-bg-secondary border rounded-lg cursor-pointer transition-all hover:shadow-lg hover:shadow-black/20 ${
-        isDragging ? 'opacity-50 scale-95' : ''
-      } ${isPlanning ? 'border-purple-500/40 hover:border-purple-500' : 'border-mc-border/50 hover:border-mc-accent/40'}`}
+      className={`group bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border rounded-xl cursor-pointer transition-all duration-300 hover:shadow-[0_8px_30px_rgba(0,0,0,0.4)] hover:-translate-y-1 relative overflow-hidden ${
+        isDragging ? 'opacity-40 scale-95 shadow-inner border-white/5' : ''
+      } ${isPlanning ? 'border-purple-500/40 hover:border-purple-400/80 shadow-[inset_0_0_15px_rgba(168,85,247,0.1)]' : 'border-white/10 hover:border-white/30'}`}
     >
+      <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+
       {!mobileMode && (
-        <div className="flex items-center justify-center py-1.5 border-b border-mc-border/30 opacity-0 group-hover:opacity-100 transition-opacity">
-          <GripVertical className="w-4 h-4 text-mc-text-secondary/50 cursor-grab" />
+        <div className="flex items-center justify-center py-1.5 border-b border-white/5 opacity-0 group-hover:opacity-100 transition-opacity bg-black/20 backdrop-blur-md">
+          <GripVertical className="w-4 h-4 text-white/30 cursor-grab hover:text-white/60 transition-colors" />
         </div>
       )}
 
-      <div className={portraitMode ? 'p-4' : 'p-3'}>
-        <h4 className={`font-medium leading-snug line-clamp-2 ${portraitMode ? 'text-sm mb-3' : 'text-xs mb-2'}`}>{task.title}</h4>
+      <div className={`${portraitMode ? 'p-4' : 'p-3.5'} relative z-10`}>
+        <h4 className={`font-bold leading-tight line-clamp-2 drop-shadow-md text-white/90 ${portraitMode ? 'text-[15px] mb-4' : 'text-sm mb-3'}`}>{task.title}</h4>
 
         {isPlanning && (
-          <div className={`flex items-center gap-2 ${portraitMode ? 'mb-3 py-2 px-3' : 'mb-2 py-1.5 px-2.5'} bg-purple-500/10 rounded-md border border-purple-500/20`}>
-            <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse flex-shrink-0" />
-            <span className="text-xs text-purple-400 font-medium">Continue planning</span>
+          <div className={`flex items-center gap-2.5 ${portraitMode ? 'mb-4 py-2 px-3' : 'mb-3 py-1.5 px-2.5'} bg-gradient-to-r from-purple-500/20 to-purple-500/5 rounded-lg border border-purple-500/30 shadow-inner`}>
+            <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse shadow-[0_0_8px_rgba(168,85,247,0.8)] flex-shrink-0" />
+            <span className="text-[11px] text-purple-300 font-bold uppercase tracking-wider drop-shadow-sm">Continue planning</span>
           </div>
         )}
 
         {isAssigned && dispatchError && (
-          <div className={`flex items-start gap-2 ${portraitMode ? 'mb-3 py-2 px-3' : 'mb-2 py-1.5 px-2.5'} bg-red-500/10 rounded-md border border-red-500/30`}>
-            <div className="w-2 h-2 bg-red-400 rounded-full mt-1 flex-shrink-0" />
-            <span className="text-xs text-red-300">Assigned, but blocked: {dispatchError}</span>
+          <div className={`flex items-start gap-2.5 ${portraitMode ? 'mb-4 py-2 px-3' : 'mb-3 py-1.5 px-2.5'} bg-gradient-to-r from-red-500/20 to-red-500/5 rounded-lg border border-red-500/30 shadow-inner`}>
+            <div className="w-2 h-2 bg-red-400 rounded-full mt-1 flex-shrink-0 shadow-[0_0_8px_rgba(248,113,113,0.8)] animate-pulse" />
+            <span className="text-[11px] text-red-300 font-medium leading-tight">Blocked: {dispatchError}</span>
           </div>
         )}
 
         {isAssigned && !dispatchError && (
-          <div className={`flex items-center gap-2 ${portraitMode ? 'mb-3 py-2 px-3' : 'mb-2 py-1.5 px-2.5'} bg-yellow-500/10 rounded-md border border-yellow-500/30`}>
-            <div className="w-2 h-2 bg-yellow-400 rounded-full flex-shrink-0" />
-            <span className="text-xs text-yellow-200">Assigned and validating — auto-start will move this to In Progress.</span>
+          <div className={`flex items-center gap-2.5 ${portraitMode ? 'mb-4 py-2 px-3' : 'mb-3 py-1.5 px-2.5'} bg-gradient-to-r from-yellow-500/20 to-yellow-500/5 rounded-lg border border-yellow-500/30 shadow-inner`}>
+            <div className="w-2 h-2 bg-yellow-400 rounded-full flex-shrink-0 shadow-[0_0_8px_rgba(250,204,21,0.8)]" />
+            <span className="text-[11px] text-yellow-200 font-medium leading-tight">Validating — auto-start pending.</span>
           </div>
         )}
 
         {task.status === 'inbox' && !task.assigned_agent_id && (
-          <div className={`flex items-center gap-2 ${portraitMode ? 'mb-3 py-2 px-3' : 'mb-2 py-1.5 px-2.5'} bg-amber-500/10 rounded-md border border-amber-500/30`}>
-            <div className="w-2 h-2 bg-amber-400 rounded-full flex-shrink-0" />
-            <span className="text-xs text-amber-200">Needs agent — assign to start</span>
+          <div className={`flex items-center gap-2.5 ${portraitMode ? 'mb-4 py-2 px-3' : 'mb-3 py-1.5 px-2.5'} bg-gradient-to-r from-amber-500/20 to-amber-500/5 rounded-lg border border-amber-500/30 shadow-inner`}>
+            <div className="w-2 h-2 bg-amber-400 rounded-full flex-shrink-0 shadow-[0_0_8px_rgba(251,191,36,0.8)]" />
+            <span className="text-[11px] text-amber-200 font-bold uppercase tracking-wider">Needs Agent</span>
           </div>
         )}
 
         {['testing', 'verification'].includes(task.status) && dispatchError && (
-          <div className={`flex items-start gap-2 ${portraitMode ? 'mb-3 py-2 px-3' : 'mb-2 py-1.5 px-2.5'} bg-red-500/10 rounded-md border border-red-500/30`}>
-            <div className="w-2 h-2 bg-red-400 rounded-full mt-1 flex-shrink-0" />
-            <span className="text-xs text-red-300">{dispatchError}</span>
+          <div className={`flex items-start gap-2.5 ${portraitMode ? 'mb-4 py-2 px-3' : 'mb-3 py-1.5 px-2.5'} bg-gradient-to-r from-red-500/20 to-red-500/5 rounded-lg border border-red-500/30 shadow-inner`}>
+            <div className="w-2 h-2 bg-red-400 rounded-full mt-1 flex-shrink-0 shadow-[0_0_8px_rgba(248,113,113,0.8)] animate-pulse" />
+            <span className="text-[11px] text-red-300 font-medium leading-tight">{dispatchError}</span>
           </div>
         )}
 
         {task.status === 'review' && !dispatchError && (
-          <div className={`flex items-center gap-2 ${portraitMode ? 'mb-3 py-2 px-3' : 'mb-2 py-1.5 px-2.5'} bg-cyan-500/10 rounded-md border border-cyan-500/30`}>
-            <div className="w-2 h-2 bg-cyan-400 rounded-full flex-shrink-0" />
-            <span className="text-xs text-cyan-200">In queue — waiting for verification</span>
+          <div className={`flex items-center gap-2.5 ${portraitMode ? 'mb-4 py-2 px-3' : 'mb-3 py-1.5 px-2.5'} bg-gradient-to-r from-cyan-500/20 to-cyan-500/5 rounded-lg border border-cyan-500/30 shadow-inner`}>
+            <div className="w-2 h-2 bg-cyan-400 rounded-full flex-shrink-0 shadow-[0_0_8px_rgba(6,182,212,0.8)] animate-pulse-slow" />
+            <span className="text-[11px] text-cyan-200 font-bold uppercase tracking-wider">Awaiting Verification</span>
           </div>
         )}
 
         {task.assigned_agent && (
-          <div className={`flex items-center gap-2 ${portraitMode ? 'mb-3 py-1.5 px-2' : 'mb-2 py-1 px-2'} bg-mc-bg-tertiary/50 rounded`}>
-            <span className="text-base">{(task.assigned_agent as unknown as { avatar_emoji: string }).avatar_emoji}</span>
-            <span className="text-xs text-mc-text-secondary truncate">{(task.assigned_agent as unknown as { name: string }).name}</span>
+          <div className={`flex items-center gap-2.5 ${portraitMode ? 'mb-4 py-2 px-3' : 'mb-3 py-1.5 px-2.5'} bg-black/30 rounded-lg border border-white/5 shadow-inner`}>
+            <span className="text-lg drop-shadow-md block">{(task.assigned_agent as unknown as { avatar_emoji: string }).avatar_emoji}</span>
+            <span className="text-xs font-bold text-white/70 truncate tracking-wide">{(task.assigned_agent as unknown as { name: string }).name}</span>
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-2 pt-2 border-t border-mc-border/20">
-          <div className="flex items-center gap-1.5">
-            <div className={`w-1.5 h-1.5 rounded-full ${priorityDots[task.priority]}`} />
-            <span className={`text-xs capitalize ${priorityStyles[task.priority]}`}>{task.priority}</span>
+        <div className="flex items-center justify-between gap-3 pt-3 border-t border-white/10 mt-auto">
+          <div className="flex items-center gap-2 bg-black/20 px-2 py-1 rounded-md border border-white/5 shadow-inner">
+            <div className={`w-2 h-2 rounded-full ${priorityDots[task.priority]}`} />
+            <span className={`text-[10px] font-bold uppercase tracking-widest ${priorityStyles[task.priority]}`}>{task.priority}</span>
           </div>
-          <span className="text-[10px] text-mc-text-secondary/60">{formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}</span>
+          <span className="text-[10px] font-medium text-white/40 uppercase tracking-wider bg-black/20 px-2 py-1 rounded-md border border-white/5">{formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}</span>
         </div>
 
         {mobileMode && (
@@ -340,10 +370,10 @@ function TaskCard({ task, onDragStart, onClick, onMoveStatus, isDragging, mobile
               e.stopPropagation();
               onMoveStatus();
             }}
-            className={`w-full min-h-11 rounded-md border border-mc-border bg-mc-bg flex items-center justify-center gap-2 text-mc-text-secondary ${portraitMode ? 'mt-3 text-sm' : 'mt-2 text-xs'}`}
+            className={`w-full min-h-[44px] rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 flex items-center justify-center gap-2 text-white/80 font-bold tracking-wider shadow-sm transition-all hover:shadow-md ${portraitMode ? 'mt-4 text-xs' : 'mt-3 text-[11px]'}`}
           >
             <ArrowRightLeft className="w-4 h-4" />
-            Move Status
+            MOVE STATUS
           </button>
         )}
       </div>
